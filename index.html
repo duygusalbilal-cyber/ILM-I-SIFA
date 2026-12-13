@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>İLM-İ ŞİFÂ — İslam Âlimlerinin Bitki Hazinesi</title>
+<meta name="description" content="İbn Sînâ, Râzî, Bîrûnî, İbnü'l-Baytâr ve diğer İslam âlimlerinin eserlerine göre bitkiler ve neye iyi geldikleri.">
+<meta name="theme-color" content="#0f3d33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="İlm-i Şifâ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Naskh+Arabic:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a href="#/" class="brand" aria-label="Ana sayfa">
+    <span class="brand-mark">❦</span>
+    <span class="brand-text">İLM-İ ŞİFÂ<small>علم الشفاء</small></span>
+  </a>
+  <button class="menu-btn" id="menuBtn" aria-label="Menü" aria-expanded="false">☰</button>
+</header>
+
+<nav class="drawer" id="drawer" aria-hidden="true">
+  <a href="#/">Ana Sayfa</a>
+  <a href="#/bitkiler">Bütün Bitkiler</a>
+  <a href="#/sikayetler">Şikâyete Göre</a>
+  <a href="#/alimler">Âlimler</a>
+  <a href="#/eserler">Eserler (Kitaplar)</a>
+  <a href="#/nebevi">Tıbb-ı Nebevî</a>
+  <a href="#/mizac">Mizaç İlmi</a>
+  <a href="#/kayitli">Kaydettiklerim</a>
+  <a href="#/hakkinda">Hakkında & Uyarı</a>
+</nav>
+<div class="scrim" id="scrim"></div>
+
+<main id="app" tabindex="-1"></main>
+
+<nav class="tabbar" aria-label="Alt menü">
+  <a href="#/" data-tab="home"><span>⌂</span>Ana</a>
+  <a href="#/bitkiler" data-tab="bitkiler"><span>❀</span>Bitkiler</a>
+  <a href="#/sikayetler" data-tab="sikayetler"><span>✚</span>Şikâyet</a>
+  <a href="#/alimler" data-tab="alimler"><span>✎</span>Âlimler</a>
+  <a href="#/kayitli" data-tab="kayitli"><span>★</span>Kayıtlı</a>
+</nav>
+
+<script src="data/alimler.js"></script>
+<script src="data/sistemler.js"></script>
+<script src="data/bitkiler1.js"></script>
+<script src="data/bitkiler2.js"></script>
+<script src="data/bitkiler3.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
