@@ -1,6 +1,6 @@
-const CACHE = "ilmisifa-v5";
+const CACHE = "ilmisifa-v6";
 const FILES = ["./", "index.html", "css/style.css", "js/app.js", "js/gorseller.js", "data/alimler.js", "data/sistemler.js",
-  "data/bitkiler1.js", "data/bitkiler2.js", "data/bitkiler3.js", "data/bitkiler4.js", "js/tani.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icon.png"];
+  "data/bitkiler1.js", "data/bitkiler2.js", "data/bitkiler3.js", "data/bitkiler4.js", "js/tani.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/logo-720.jpg", "icons/favicon-64.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));

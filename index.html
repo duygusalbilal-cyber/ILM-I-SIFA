@@ -10,35 +10,23 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="İlm-i Şifâ">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon.svg?v=5" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png?v=6">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Naskh+Arabic:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
   <div class="sp-inner">
-    <svg class="sp-logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <radialGradient id="spbg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#1f6f5c"/><stop offset=".55" stop-color="#124a3e"/><stop offset="1" stop-color="#0a2e26"/></radialGradient>
-        <linearGradient id="spgold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dfa6"/><stop offset=".5" stop-color="#c9a24f"/><stop offset="1" stop-color="#9c7630"/></linearGradient>
-        <linearGradient id="spleaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd3a8"/><stop offset="1" stop-color="#3f9a6e"/></linearGradient>
-      </defs>
-      <rect class="sp-bg" width="512" height="512" rx="112" fill="url(#spbg)"/>
-      <g class="sp-star" fill="none" stroke="url(#spgold)" stroke-width="9" stroke-linejoin="round">
-        <rect pathLength="1" x="131" y="131" width="250" height="250" rx="6"/>
-        <rect pathLength="1" x="131" y="131" width="250" height="250" rx="6" transform="rotate(45 256 256)"/>
-      </g>
-      <circle class="sp-ring" cx="256" cy="256" r="104" fill="#0c3a31" stroke="url(#spgold)" stroke-width="5"/>
-      <path class="sp-soil" pathLength="1" d="M214 340 Q256 326 298 340" stroke="url(#spgold)" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <path class="sp-stem" pathLength="1" d="M256 338 C 256 300, 254 262, 256 214" stroke="url(#spgold)" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <path class="sp-leaf l1" d="M255 300 C 222 300, 200 280, 194 250 C 226 250, 248 268, 255 300 Z" fill="url(#spleaf)"/>
-      <path class="sp-leaf l2" d="M257 276 C 290 276, 312 256, 318 226 C 286 226, 264 244, 257 276 Z" fill="url(#spleaf)"/>
-      <g class="sp-bud"><path d="M256 218 C 236 200, 234 176, 256 152 C 278 176, 276 200, 256 218 Z" fill="url(#spgold)"/><circle cx="256" cy="186" r="5" fill="#0c3a31" opacity=".5"/></g>
-    </svg>
+    <div class="sp-emb">
+      <span class="sp-halo"></span>
+      <img src="icons/logo-720.jpg?v=6" alt="" width="360" height="360">
+      <span class="sp-shine"></span>
+    </div>
+    <div class="sp-dust"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="sp-title">İLM-İ ŞİFÂ</div>
     <div class="sp-ar">عِلْمُ الشِّفَاء</div>
     <div class="sp-sub">İslam âlimlerinin bitki hazinesi</div>
@@ -49,11 +37,11 @@
 function hide(){if(done)return;done=true;s.classList.add("out");setTimeout(function(){s.remove()},650);}
 s.addEventListener("click",hide);
 var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-setTimeout(hide,rm?600:2900);})();
+setTimeout(hide,rm?600:3200);})();
 </script>
 <header class="topbar">
   <a href="#/" class="brand" aria-label="Ana sayfa">
-    <img class="brand-logo" src="icons/icon.svg?v=5" alt="" width="38" height="38">
+    <img class="brand-logo" src="icons/icon-192.png?v=6" alt="" width="38" height="38">
     <span class="brand-text">İLM-İ ŞİFÂ<small>علم الشفاء</small></span>
   </a>
   <button class="menu-btn" id="menuBtn" aria-label="Menü" aria-expanded="false">☰</button>
@@ -84,14 +72,14 @@ setTimeout(hide,rm?600:2900);})();
   <a href="#/kayitli" data-tab="kayitli"><span>★</span>Kayıtlı</a>
 </nav>
 
-<script src="data/alimler.js?v=5"></script>
-<script src="data/sistemler.js?v=5"></script>
-<script src="data/bitkiler1.js?v=5"></script>
-<script src="data/bitkiler2.js?v=5"></script>
-<script src="data/bitkiler3.js?v=5"></script>
-<script src="data/bitkiler4.js?v=5"></script>
-<script src="js/gorseller.js?v=5"></script>
-<script src="js/tani.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="data/alimler.js?v=6"></script>
+<script src="data/sistemler.js?v=6"></script>
+<script src="data/bitkiler1.js?v=6"></script>
+<script src="data/bitkiler2.js?v=6"></script>
+<script src="data/bitkiler3.js?v=6"></script>
+<script src="data/bitkiler4.js?v=6"></script>
+<script src="js/gorseller.js?v=6"></script>
+<script src="js/tani.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>
