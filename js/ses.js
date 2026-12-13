@@ -3,11 +3,11 @@
 (function () {
   "use strict";
   const synth = window.speechSynthesis;
-  const SKEY = "ilmisifa.ses";
+  const SKEY = "ilmisifa.ses.v2"; // v2: daha kalın varsayılan ton
   const MALE = /(ahmet|cem\b|tolga|emre|kerem|murat|mehmet|erkek|\bmale)/i;
   const FEMALE = /(yelda|emel|seda|filiz|zeynep|female|kad[ıi]n|filiz)/i;
 
-  let ayar = { voice: "", pitch: 0.7, rate: 0.92 };
+  let ayar = { voice: "", pitch: 0.45, rate: 0.85 };
   try { Object.assign(ayar, JSON.parse(localStorage.getItem(SKEY) || "{}")); } catch (e) { /* */ }
   const kaydet = () => { try { localStorage.setItem(SKEY, JSON.stringify(ayar)); } catch (e) { /* */ } };
 
@@ -23,7 +23,10 @@
     loadVoices();
     if (!voices.length) return null;
     if (ayar.voice) { const v = voices.find(x => x.name === ayar.voice); if (v) return v; }
-    return voices.find(v => MALE.test(v.name) && !FEMALE.test(v.name))
+    // Sıralama: doğal (Natural) erkek ses > diğer erkek sesler > doğal sesler > ilk Türkçe ses
+    const males = voices.filter(v => MALE.test(v.name) && !FEMALE.test(v.name));
+    return males.find(v => /natural|neural|online/i.test(v.name))
+      || males[0]
       || voices.find(v => /natural|neural|online/i.test(v.name))
       || voices[0];
   }
@@ -89,8 +92,8 @@
     const v = pickVoice();
     if (v) u.voice = v;
     u.lang = v ? v.lang : "tr-TR";
-    // Erkek sesi yoksa tonu daha da kalınlaştır
-    u.pitch = Math.max(0.1, isMale(v) ? ayar.pitch + 0.15 : ayar.pitch);
+    // Kalın ton: erkek seste ayardaki değer, kadın seste daha da pes
+    u.pitch = Math.max(0.1, isMale(v) ? ayar.pitch : ayar.pitch - 0.1);
     u.rate = ayar.rate;
     u.onend = () => { if (aktif && !durdu) konus(i + 1); };
     u.onerror = e => { if (e.error !== "interrupted" && e.error !== "canceled" && aktif) konus(i + 1); };
@@ -180,8 +183,9 @@
           ${voices.map(v => `<option value="${v.name.replace(/"/g, "&quot;")}" ${cur && cur.name === v.name ? "selected" : ""}>${v.name}${isMale(v) ? " — erkek" : ""}</option>`).join("") || "<option>Türkçe ses yok</option>"}
         </select>
         <label class="lbl">Ton kalınlığı <span id="pv"></span></label>
-        <input id="sPitch" type="range" min="0.3" max="1.2" step="0.05" value="${ayar.pitch}">
-        <div class="rng-lbl"><span>Daha kalın</span><span>Normal</span></div>
+        <input id="sPitch" type="range" min="0.1" max="1.2" step="0.05" value="${ayar.pitch}">
+        <div class="rng-lbl"><span>En kalın</span><span>Normal</span></div>
+        <button class="btn alt" id="sReset" style="margin-bottom:12px">↺ Varsayılan kalın sese dön</button>
         <label class="lbl">Okuma hızı <span id="rv"></span></label>
         <input id="sRate" type="range" min="0.6" max="1.3" step="0.05" value="${ayar.rate}">
         <div class="rng-lbl"><span>Yavaş</span><span>Hızlı</span></div>
@@ -191,7 +195,7 @@
       <section class="block prose">
         <h3>Daha iyi bir erkek sesi için</h3>
         <ul class="clean">
-          <li><b>Windows (Edge):</b> Microsoft Edge'de <b>"Microsoft Ahmet Online (Natural)"</b> erkek sesi hazır gelir; listeden seçin.</li>
+          <li><b>Windows (Edge):</b> Microsoft Edge'de <b>"Microsoft Ahmet Online (Natural)"</b> doğal erkek sesi hazır gelir; en iyi sonuç budur. Chrome'da ise Windows'un <b>"Microsoft Tolga"</b> erkek sesi kullanılır.</li>
           <li><b>Android:</b> Ayarlar → Erişilebilirlik → Metin okuma (TTS) → Google Metin Okuma Motoru → Türkçe ses verilerini yükleyin ve erkek sesi seçin.</li>
           <li><b>iPhone:</b> Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Türkçe bölümünden indirilebilir sesler eklenebilir; eklenen sesler bu listede görünür.</li>
         </ul>
@@ -202,6 +206,7 @@
     app.querySelector("#sVoice").onchange = e => { ayar.voice = e.target.value; kaydet(); };
     app.querySelector("#sPitch").oninput = e => { ayar.pitch = +e.target.value; kaydet(); upd(); };
     app.querySelector("#sRate").oninput = e => { ayar.rate = +e.target.value; kaydet(); upd(); };
+    app.querySelector("#sReset").onclick = () => { ayar = { voice: "", pitch: 0.45, rate: 0.85 }; kaydet(); ayarSayfasi(app); };
     app.querySelector("#sTest").onclick = () => oku("Deneme", ["Esselâmü aleyküm. İlm-i Şifâ'ya hoş geldiniz. İbn Sînâ der ki: Çörek otu balgamı keser ve gazları dağıtır."]);
     if (synth && !voices.length) synth.onvoiceschanged = () => { loadVoices(); if (location.hash === "#/ses") ayarSayfasi(app); };
   }
