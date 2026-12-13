@@ -173,3 +173,36 @@ footer.foot{text-align:center;color:var(--muted);font-size:.8rem;margin:30px 0 0
 .ph-credit{position:absolute;left:0;right:0;bottom:0;padding:16px 12px 7px;font-size:.7rem;color:#fff;text-decoration:none;background:linear-gradient(transparent,rgba(0,0,0,.6))}
 .ph-empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,#2a6b5a,var(--green))}
 .ph-empty span{font-family:var(--serif);font-size:3rem;font-weight:700;color:var(--gold-soft);opacity:.8}
+/* Âlim görselleri */
+.alim-card{display:flex;gap:14px;align-items:flex-start}
+.ph-avatar{flex:0 0 72px;width:72px;height:72px;aspect-ratio:1;border-radius:50%;border:3px solid var(--gold-soft)}
+.ph-avatar img{object-position:center 20%}
+.ph-avatar .ph-empty span{font-size:1.8rem}
+.ph-portrait{aspect-ratio:4/3}
+.ph-portrait img{object-fit:contain;background:#1a2a25}
+.alim-row{gap:14px;padding-bottom:10px}
+.alim-mini{flex:0 0 auto;width:84px;text-align:center;text-decoration:none;color:var(--ink);font-size:.78rem;font-weight:600;line-height:1.2}
+.alim-mini .ph-avatar{width:72px;height:72px;margin:0 auto 6px}
+/* Tanı */
+.tani-cta{display:flex;gap:14px;align-items:center;margin-top:22px;background:linear-gradient(135deg,#fffdf7,#f3e9cf);border-color:var(--gold-soft)}
+.tani-cta .ico{font-size:2.2rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--green);color:#fbf3dc;border:none;border-radius:12px;padding:10px 16px;font:600 .95rem var(--sans);text-decoration:none;cursor:pointer;margin:4px 6px 4px 0}
+.btn.big{padding:16px;font-size:1.05rem;flex:1}
+.btn.alt{background:var(--card);color:var(--green);border:1px solid var(--line)}
+.tani-btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.lbl{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.key-row{display:flex;gap:8px;margin:10px 0 6px}
+.key-row input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;min-width:0}
+details summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center}
+details summary::-webkit-details-marker{display:none}
+.tani-prev{width:100%;max-height:320px;object-fit:cover;border-radius:12px;display:block}
+.loading{text-align:center;font-weight:600;color:var(--green-2);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.cand{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.cand.top{border:2px solid var(--gold)}
+.cand-head{display:flex;justify-content:space-between;gap:10px}
+.pct{font-family:var(--serif);font-weight:700;color:var(--gold);font-size:1.2rem}
+.bar{height:6px;background:var(--paper-2);border-radius:6px;margin:6px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green-2),var(--gold))}
+.cand-links{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tabbar a{font-size:.66rem}

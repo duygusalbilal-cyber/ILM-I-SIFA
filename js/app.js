@@ -15,6 +15,8 @@
   const grupById = Object.fromEntries(G.map(x => [x.id, x]));
   const bitkiById = Object.fromEntries(B.map(x => [x.id, x]));
   window.__bitkiById = bitkiById;
+  window.__alimById = alimById;
+  const aimg = (a, cls) => window.GORSEL ? window.GORSEL.alim(a, cls) : "";
   const img = (b, big) => window.GORSEL ? window.GORSEL.html(b, big) : "";
   const scan = () => window.GORSEL && window.GORSEL.scan(app);
 
@@ -141,11 +143,12 @@
       <div class="grid">${sysCounts.slice(0, 8).map(({ s, n }) => sysCard(s, n)).join("")}</div>
 
       <div class="section-title"><h2>Âlimler</h2><a href="#/alimler">Tümü →</a></div>
-      <div class="chips">${A.map(a => `<a class="chip" href="#/alim/${a.id}">${esc(a.ad)}</a>`).join("")}</div>
+      <div class="chips alim-row">${A.map(a => `<a class="alim-mini" href="#/alim/${a.id}">${aimg(a)}<span>${esc(a.ad)}</span></a>`).join("")}</div>
 
       <div class="section-title"><h2>Gruplar</h2><a href="#/bitkiler">Tüm bitkiler →</a></div>
       <div class="chips">${G.map(g => `<a class="chip ${g.id === "zehirli" ? "warn" : ""}" href="#/bitkiler?grup=${g.id}">${esc(g.ad)}</a>`).join("")}</div>
 
+      <a class="card tani-cta" href="#/tani"><span class="ico">📷</span><div><h3>Fotoğrafla Bitki Tanı</h3><p>Bir bitkinin fotoğrafını çekin; hangi bitki olduğunu ve âlimlerin onun hakkında ne dediğini görün.</p></div></a>
       <div class="grid wide" style="margin-top:22px">
         <a class="card" href="#/nebevi"><h3>☪ Tıbb-ı Nebevî</h3><p>Kur'an âyetlerinde ve hadislerde geçen bitkiler, âlimlerin açıklamalarıyla.</p></a>
         <a class="card" href="#/mizac"><h3>⚖ Mizaç İlmi</h3><p>Sıcak-soğuk, kuru-yaş: klasik İslam tıbbının bitkileri değerlendirme yöntemi.</p></a>
@@ -305,12 +308,15 @@
       <p style="color:var(--ink-soft)">IX. yüzyıldan XVI. yüzyıla, Bağdat'tan Endülüs'e ve Anadolu'ya bitki ilminin büyük isimleri.</p>
       <div class="timeline">${sorted.map(a => `
         <div class="tl-item" style="--c:${a.renk}">
-          <a class="card" href="#/alim/${a.id}">
+          <a class="card alim-card" href="#/alim/${a.id}">
+            ${aimg(a)}
+            <div>
             <div class="years">${years(a)}</div>
             <h3>${esc(a.ad)} <span class="ar" style="display:inline;font-size:1rem;color:var(--gold)">${esc(a.arapca)}</span></h3>
             <small style="color:var(--muted)">${esc(a.yer)}</small>
-            <p>${esc(a.ozet)}</p>
-          </a></div>`).join("")}</div>`;
+            <p>${esc(a.ozet)}</p></div>
+          </a></div>`).join("")}</div>
+      <p style="color:var(--muted);font-size:.85rem">Not: Bu âlimlerin hayattayken yapılmış portreleri yoktur; görseller sonraki dönemlerde yapılmış temsilî minyatür, gravür, heykel veya pullardır.</p>`;
   }
 
   function alim(id) {
@@ -319,6 +325,7 @@
     const plants = B.filter(b => (b.kaynaklar || []).some(k => k.a === id));
     app.innerHTML = `
       <button class="back" onclick="history.length>1?history.back():location.hash='#/alimler'">← Geri</button>
+      ${aimg(a, "ph-big ph-portrait")}
       <section class="detail-head" style="border-top:5px solid ${a.renk}">
         <span class="ar">${esc(a.arapca)}</span>
         <h1>${esc(a.ad)}</h1>
@@ -451,6 +458,7 @@
       case "mizac": mizac(); break;
       case "kayitli": kayitli(); tab = "kayitli"; break;
       case "hakkinda": hakkinda(); break;
+      case "tani": if (window.TANI) window.TANI.render(app); tab = "tani"; break;
       default: notFound();
     }
     document.querySelectorAll(".tabbar a").forEach(a => a.classList.toggle("active", a.dataset.tab === tab));

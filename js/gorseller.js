@@ -25,7 +25,23 @@
     ceviz: "Juglans regia", fistik: "Pistachio", susam: "Sesame", keten: "Flax", mercimek: "Lentil",
     nohut: "Chickpea", bugday: "Wheat", pirinc: "Rice", marul: "Lettuce", hiyar: "Cucumber",
     semizotu: "Portulaca oleracea", havuc: "Carrot", turp: "Radish", pirasa: "Leek", ispanak: "Spinach",
-    defne: "Laurus nobilis", ardic: "Juniperus communis", hintyagi: "Ricinus", hashas: "Papaver somniferum"
+    defne: "Laurus nobilis", ardic: "Juniperus communis", hintyagi: "Ricinus", hashas: "Papaver somniferum",
+    melisa: "Lemon balm", kahve: "Coffea arabica", hiyarsenbe: "Cassia fistula", hanzal: "Citrullus colocynthis",
+    erik: "Plum", seftali: "Peach", dut: "Morus nigra", kayisi: "Apricot", armut: "Pear", muz: "Banana",
+    keciboynuzu: "Carob", mahlep: "Prunus mahaleb", yasemin: "Jasminum officinale", nergis: "Narcissus tazetta",
+    susen: "Iris germanica", sandal: "Santalum album", hayit: "Vitex agnus-castus", kapari: "Caper",
+    ilgin: "Tamarix", patlican: "Eggplant", salgam: "Turnip", pancar: "Chard", bakla: "Vicia faba",
+    lahana: "Cabbage", dereotu: "Dill", kisnis: "Coriander", cemen: "Fenugreek", kuskonmaz: "Asparagus",
+    enginar: "Artichoke"
+  };
+
+  // âlim id → İngilizce Wikipedia başlığı
+  const ALIM_WIKI = {
+    ibnsina: "Avicenna", razi: "Abu Bakr al-Razi", biruni: "Al-Biruni", baytar: "Ibn al-Baitar",
+    gafiki: "Abu Ja'far Ahmad ibn Muhammad al-Ghafiqi", zehravi: "Al-Zahrawi", taberi: "Ali ibn Sahl Rabban al-Tabari",
+    kindi: "Al-Kindi", dineveri: "Abu Hanifa Dinawari", "ibncülcül": "Ibn Juljul", ibnzuhr: "Ibn Zuhr",
+    ibnrusd: "Averroes", nebati: "Abu al-Abbas al-Nabati", ibnkayyim: "Ibn Qayyim al-Jawziyya",
+    hacipasa: "Hacı Paşa", aksemseddin: "Akshamsaddin", sabuncuoglu: "Şerafeddin Sabuncuoğlu", antaki: "Dawud al-Antaki"
   };
 
   const CKEY = "ilmisifa.img.v1";
@@ -44,24 +60,38 @@
     return { t: src, p: j.content_urls && j.content_urls.desktop ? j.content_urls.desktop.page : `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}` };
   }
 
-  function lookup(b) {
-    if (cache[b.id] !== undefined) return Promise.resolve(cache[b.id]);
-    if (pending[b.id]) return pending[b.id];
+  function lookup(key, b) {
+    if (cache[key] !== undefined) return Promise.resolve(cache[key]);
+    if (pending[key]) return pending[key];
     const tries = [];
+    if (key.startsWith("a:")) {
+      if (ALIM_WIKI[b.id]) tries.push(["en", ALIM_WIKI[b.id]]);
+      tries.push(["tr", b.ad]);
+      return run(key, tries);
+    }
     if (WIKI[b.id]) tries.push(["en", WIKI[b.id]]);
     const latin = (b.latin || "").split(/[\/(]/)[0].trim();
     if (latin && /^[A-Z][a-z]+ [a-z×]+/.test(latin)) tries.push(["en", latin.split(" ").slice(0, 2).join(" ")]);
     const genus = latin.split(" ")[0];
     if (/^[A-Z][a-z]+$/.test(genus)) tries.push(["en", genus]);
     tries.push(["tr", b.ad.replace(/\s*\(.*\)/, "").split("&")[0].trim()]);
-    pending[b.id] = (async () => {
+    return run(key, tries);
+  }
+
+  function run(key, tries) {
+    pending[key] = (async () => {
       for (const [lang, title] of tries) {
-        try { const res = await summary(lang, title); if (res) { cache[b.id] = res; save(); return res; } } catch (e) { /* ağ hatası */ return null; }
+        try { const res = await summary(lang, title); if (res) { cache[key] = res; save(); return res; } } catch (e) { /* ağ hatası */ return null; }
       }
-      cache[b.id] = null; save();
+      cache[key] = null; save();
       return null;
     })();
-    return pending[b.id];
+    return pending[key];
+  }
+
+  function resolve(key) {
+    if (key.startsWith("a:")) return window.__alimById && window.__alimById[key.slice(2)];
+    return window.__bitkiById && window.__bitkiById[key];
   }
 
   // Thumbnail adresini istenen genişliğe çevir
@@ -76,7 +106,8 @@
 
   function fill(el, b) {
     const big = el.classList.contains("ph-big");
-    lookup(b).then(res => {
+    const isAlim = el.dataset.img.startsWith("a:");
+    lookup(el.dataset.img, b).then(res => {
       if (!res) { el.innerHTML = placeholder(b); el.classList.add("done"); return; }
       const img = new Image();
       img.alt = b.ad;
@@ -97,7 +128,8 @@
         const c = document.createElement(inLink ? "span" : "a");
         c.className = "ph-credit";
         if (!inLink) { c.href = res.p; c.target = "_blank"; c.rel = "noopener"; }
-        c.textContent = inLink ? "Görsel: Wikimedia Commons" : "Görsel: Wikimedia Commons · lisans ve sahibi için dokunun";
+        const pre = isAlim ? "Temsilî görsel" : "Görsel";
+        c.textContent = inLink ? `${pre}: Wikimedia Commons` : `${pre}: Wikimedia Commons · kaynak ve lisans için dokunun`;
         el.appendChild(c);
       }
     });
@@ -107,7 +139,7 @@
   if ("IntersectionObserver" in window) {
     io = new IntersectionObserver(entries => {
       entries.forEach(en => {
-        if (en.isIntersecting) { io.unobserve(en.target); const b = window.__bitkiById[en.target.dataset.img]; if (b) fill(en.target, b); }
+        if (en.isIntersecting) { io.unobserve(en.target); const b = resolve(en.target.dataset.img); if (b) fill(en.target, b); }
       });
     }, { rootMargin: "300px" });
   }
@@ -116,10 +148,13 @@
     html(b, big) {
       return `<div class="ph ${big ? "ph-big" : ""}" data-img="${b.id}"></div>`;
     },
+    alim(a, cls) {
+      return `<div class="ph ${cls || "ph-avatar"}" data-img="a:${a.id}"></div>`;
+    },
     scan(root) {
       (root || document).querySelectorAll(".ph[data-img]:not(.seen)").forEach(el => {
         el.classList.add("seen");
-        const b = window.__bitkiById[el.dataset.img];
+        const b = resolve(el.dataset.img);
         if (!b) return;
         if (io && !el.classList.contains("ph-big")) io.observe(el); else fill(el, b);
       });

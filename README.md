@@ -5,11 +5,12 @@
 🌐 **Uygulama:** https://duygusalbilal-cyber.github.io/ILM-I-SIFA/
 
 ## İçerik
-- **89 bitki ve gıda** — Türkçe, Arapça ve Latince adları, mizacı (sıcak/soğuk, kuru/yaş, derece), âlimlerin görüşleri, günümüz bilgisi ve güvenlik uyarıları
-- **18 âlim** — hayatları, katkıları, eserleri (IX.–XVI. yüzyıl)
+- **118 bitki ve gıda** — Türkçe, Arapça ve Latince adları, mizacı (sıcak/soğuk, kuru/yaş, derece), âlimlerin görüşleri, günümüz bilgisi ve güvenlik uyarıları
+- **18 âlim** — temsilî görselleri, hayatları, katkıları, eserleri (IX.–XVI. yüzyıl)
 - **24 klasik eser** — el-Kânûn, el-Câmi', el-Hâvî, Kitâbü's-Saydana, et-Tıbbü'n-Nebevî, Tezkire…
 - **Tıbb-ı Nebevî** — Kur'an ve hadiste geçen bitkiler
 - **Mizaç ilmi** — klasik İslam tıbbının bitki değerlendirme sistemi
+- **📷 Fotoğrafla bitki tanıma** — Pl@ntNet yapay zekâsıyla; tanınan bitki veritabanında varsa âlimlerin görüşleri açılır (ücretsiz Pl@ntNet API anahtarı gerekir)
 - **Bitki fotoğrafları** (Wikimedia Commons, kaynak bağlantılı)
 - Şikâyete, âlime, mizaca ve gruba göre filtreleme; arama; kaydetme (★); çevrimdışı çalışan PWA
 
@@ -20,7 +21,9 @@ css/style.css       Tasarım
 js/app.js           Arama, filtre, sayfalar
 data/alimler.js     Âlimler ve eserler
 data/sistemler.js   Şikâyet kategorileri ve gruplar
-data/bitkiler1-3.js Bitki veritabanı
+data/bitkiler1-4.js Bitki veritabanı
+js/gorseller.js     Bitki ve âlim görselleri (Wikimedia Commons)
+js/tani.js          Fotoğrafla bitki tanıma (Pl@ntNet)
 sw.js               Çevrimdışı önbellek
 ```
 

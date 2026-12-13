@@ -62,7 +62,7 @@ window.BITKILER = (window.BITKILER || []).concat([
 },
 {
   id: "kekik", ad: "Kekik", digerAd: "Sa'ter, Hâşâ",
-  arapca: "الصعتر / الزعتر", okunus: "es-Sa'ter", latin: "Thymbra spicata / Origanum spp.",
+  arapca: "الصعتر / الزعتر", okunus: "es-Sa'ter", latin: "Thymbra spicata / Thymus spp. / Origanum spp.",
   gruplar: ["baharat", "sifaotu"], kisim: "Çiçekli dallar",
   mizac: { s: "sıcak", n: "kuru", d: "3" },
   sistemler: ["sindirim", "solunum", "parazit", "agiz", "idrar"],
