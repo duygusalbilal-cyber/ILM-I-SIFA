@@ -3,11 +3,11 @@
 (function () {
   "use strict";
   const synth = window.speechSynthesis;
-  const SKEY = "ilmisifa.ses.v2"; // v2: daha kalın varsayılan ton
+  const SKEY = "ilmisifa.ses.v3"; // v3: daha da kalın varsayılan ton
   const MALE = /(ahmet|cem\b|tolga|emre|kerem|murat|mehmet|erkek|\bmale)/i;
   const FEMALE = /(yelda|emel|seda|filiz|zeynep|female|kad[ıi]n|filiz)/i;
 
-  let ayar = { voice: "", pitch: 0.45, rate: 0.85 };
+  let ayar = { voice: "", pitch: 0.3, rate: 0.82 };
   try { Object.assign(ayar, JSON.parse(localStorage.getItem(SKEY) || "{}")); } catch (e) { /* */ }
   const kaydet = () => { try { localStorage.setItem(SKEY, JSON.stringify(ayar)); } catch (e) { /* */ } };
 
@@ -32,9 +32,44 @@
   }
   const isMale = v => v && MALE.test(v.name) && !FEMALE.test(v.name);
 
+  /* Okunuşu zor isimler: metin → okunacak hâli */
+  const SOZLUK = [
+    ["İbn Sînâ", "İbni Sina"], ["İbn Sina", "İbni Sina"], ["Avicenna", "Avisenna"],
+    ["Ebû Bekir er-Râzî", "Ebu Bekir er Razi"], ["er-Râzî", "er Razi"], ["Râzî", "Razi"],
+    ["el-Bîrûnî", "el Biruni"], ["Bîrûnî", "Biruni"],
+    ["İbnü'l-Baytâr", "İbnül Baytar"], ["Ebû Ca'fer el-Gâfikî", "Ebu Cafer el Gafiki"], ["el-Gâfikî", "el Gafiki"], ["Gâfikî", "Gafiki"],
+    ["ez-Zehrâvî", "ez Zehravi"], ["Zehrâvî", "Zehravi"], ["Ali b. Sehl Rabben et-Taberî", "Ali bin Sehl Rabben et Taberi"],
+    ["el-Kindî", "el Kindi"], ["Ebû Hanîfe ed-Dîneverî", "Ebu Hanife ed Dineveri"], ["ed-Dîneverî", "ed Dineveri"],
+    ["İbn Cülcül", "İbni Cülcül"], ["İbn Zühr", "İbni Zühr"], ["İbn Rüşd", "İbni Rüşd"],
+    ["Ebu'l-Abbâs en-Nebâtî", "Ebul Abbas en Nebati"], ["en-Nebâtî", "en Nebati"],
+    ["İbn Kayyim el-Cevziyye", "İbni Kayyim el Cevziyye"], ["İbn Kayyim", "İbni Kayyim"],
+    ["Hekim Hacı Paşa", "Hekim Hacı Paşa"], ["Akşemseddin", "Akşemsettin"], ["Şerefeddin Sabuncuoğlu", "Şerefettin Sabuncuoğlu"],
+    ["Dâvûd el-Antâkî", "Davud el Antaki"], ["Antâkî", "Antaki"], ["İbn Cümey", "İbni Cümey"],
+    ["Câlînûs", "Calinus"], ["Dioskorides", "Dioskoridis"],
+    ["el-Kânûn fi't-Tıb", "el Kanun fit Tıb"], ["el-Kânûn", "el Kanun"], ["Kânûn", "Kanun"],
+    ["el-Edviyetü'l-Kalbiyye", "el Edviyetül Kalbiyye"], ["el-Hâvî", "el Havi"], ["Menâfiu'l-Ağdiye", "Menafiul Ağdiye"],
+    ["Kitâbü's-Saydana", "Kitabüs Saydana"], ["el-Câmi'", "el Cami"], ["et-Tıbbü'n-Nebevî", "et Tıbbün Nebevi"],
+    ["Tıbb-ı Nebevî", "Tıbbı Nebevi"], ["Tezkiretü Ulil-Elbâb", "Tezkiretü Ulil Elbab"], ["Tezkire", "Tezkire"],
+    ["Kur'an-ı Kerim", "Kuranı Kerim"], ["Kur'an", "Kuran"], ["Hz. Peygamber", "Hazreti Peygamber"], ["Hz.", "Hazreti"],
+    ["Buhârî", "Buhari"], ["Müslim", "Müslim"], ["Tirmizî", "Tirmizi"], ["Ebû Dâvûd", "Ebu Davut"], ["Nesâî", "Nesai"], ["İbn Mâce", "İbni Mace"],
+    ["İlm-i Şifâ", "İlmi Şifa"], ["mizacı", "mizacı"]
+  ];
+  function sozluk(t) {
+    let out = t;
+    SOZLUK.forEach(([a, b]) => { out = out.split(a).join(b); });
+    return out
+      .replace(/\bİbn\s/g, "İbni ")                   // diğer "İbn X" adları
+      .replace(/\bEbû\b/g, "Ebu")
+      .replace(/([A-Za-zÇĞİÖŞÜçğıöşüâîûÂÎÛ])['’]([a-zçğıöşüâîû])/g, "$1$2") // Arapça kesme: fi't → fit
+      .replace(/\b(el|er|ez|es|eş|et|ed|en|ed|ü'l|ul)-/g, "$1 ")    // el-Kânûn → el Kânûn
+      .replace(/[âÂ]/g, m => m === "â" ? "a" : "A")
+      .replace(/[îÎ]/g, m => m === "î" ? "i" : "İ")
+      .replace(/[ûÛ]/g, m => m === "û" ? "u" : "U");
+  }
+
   /* Okunuşu iyileştirme */
   function temizle(t) {
-    return String(t || "")
+    return sozluk(String(t || ""))
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "")
       .replace(/\bb\. /g, "bin ")
       .replace(/\bö\. /g, "ölümü ")
@@ -47,6 +82,7 @@
       .replace(/·/g, ", ")
       .replace(/[«»"“”]/g, "")
       .replace(/\s*\/\s*/g, " ya da ")
+      .replace(/(\S)-(\S)/g, "$1 $2")
       .replace(/\s+/g, " ")
       .trim();
   }
@@ -206,7 +242,7 @@
     app.querySelector("#sVoice").onchange = e => { ayar.voice = e.target.value; kaydet(); };
     app.querySelector("#sPitch").oninput = e => { ayar.pitch = +e.target.value; kaydet(); upd(); };
     app.querySelector("#sRate").oninput = e => { ayar.rate = +e.target.value; kaydet(); upd(); };
-    app.querySelector("#sReset").onclick = () => { ayar = { voice: "", pitch: 0.45, rate: 0.85 }; kaydet(); ayarSayfasi(app); };
+    app.querySelector("#sReset").onclick = () => { ayar = { voice: "", pitch: 0.3, rate: 0.82 }; kaydet(); ayarSayfasi(app); };
     app.querySelector("#sTest").onclick = () => oku("Deneme", ["Esselâmü aleyküm. İlm-i Şifâ'ya hoş geldiniz. İbn Sînâ der ki: Çörek otu balgamı keser ve gazları dağıtır."]);
     if (synth && !voices.length) synth.onvoiceschanged = () => { loadVoices(); if (location.hash === "#/ses") ayarSayfasi(app); };
   }
