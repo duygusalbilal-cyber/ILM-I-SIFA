@@ -95,7 +95,14 @@
       c.split(/,\s*/).forEach(p => { if ((buf + p).length > 200) { if (buf) out.push(buf); buf = p; } else buf = buf ? buf + ", " + p : p; });
       if (buf) out.push(buf);
     });
-    return out;
+    // "Bal.", "Nar." gibi tek kelimelik parçalar ses motorunda yutulabiliyor; sonrakiyle birleştir
+    const merged = [];
+    out.forEach(c => {
+      const last = merged[merged.length - 1];
+      if (last && last.length < 14) merged[merged.length - 1] = last + " " + c;
+      else merged.push(c);
+    });
+    return merged;
   }
 
   /* Oynatıcı çubuğu */
@@ -179,8 +186,7 @@
     const m = b.mizac || {};
     const mz = m.s === "mutedil" && m.n === "mutedil" ? "mutedil, yani dengeli" : `${m.s} ve ${m.n}${m.d ? ", " + m.d + ". derecede" : ""}`;
     const out = [];
-    out.push(`${b.ad}.`);
-    if (b.okunus) out.push(`Arapça adı: ${b.okunus.split("/")[0].trim()}.`);
+    out.push(`${b.ad} hakkında bilgiler.${b.okunus ? " Arapça adı " + b.okunus.split("/")[0].trim() + "." : ""}`);
     out.push(b.ozet);
     out.push(`Klasik İslam tıbbına göre mizacı ${mz}.`);
     const sis = (b.sistemler || []).map(s => S[s] && S[s].ad.replace(/&/g, "ve")).filter(Boolean);
@@ -202,7 +208,7 @@
   }
   function tarifMetni(r, b) {
     const ZM = window.ZAMANLAR || {};
-    return [`${b ? b.ad + ". " : ""}${r.b}.`, `Malzemeler: ${r.m}.`, `Hazırlanışı: ${r.y}`, `Zamanı: ${(ZM[r.z] || {}).ad || ""}.`, `${r.s}.`, `Neye iyi gelir: ${r.f}.`, r.d ? "Dikkat: " + r.d : ""];
+    return [`${b ? b.ad + " tarifi: " : ""}${r.b}.`, `Malzemeler: ${r.m}.`, `Hazırlanışı: ${r.y}`, `Zamanı: ${(ZM[r.z] || {}).ad || ""}.`, `${r.s}.`, `Neye iyi gelir: ${r.f}.`, r.d ? "Dikkat: " + r.d : ""];
   }
 
   /* Ayarlar sayfası */
