@@ -14,6 +14,9 @@
   const sysById = Object.fromEntries(S.map(x => [x.id, x]));
   const grupById = Object.fromEntries(G.map(x => [x.id, x]));
   const bitkiById = Object.fromEntries(B.map(x => [x.id, x]));
+  window.__bitkiById = bitkiById;
+  const img = (b, big) => window.GORSEL ? window.GORSEL.html(b, big) : "";
+  const scan = () => window.GORSEL && window.GORSEL.scan(app);
 
   /* ---------- yardımcılar ---------- */
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -84,11 +87,12 @@
     tags.push(`<span class="tag mz">${esc(mizacText(b.mizac))}</span>`);
     if (b.nebevi) tags.push(`<span class="tag nb">Kur'an/Hadis</span>`);
     if ((b.gruplar || []).includes("zehirli")) tags.push(`<span class="tag zh">Dikkat</span>`);
-    return `<a class="card" href="#/bitki/${b.id}">
-      <h3>${esc(b.ad)}</h3>
+    return `<a class="card pcard" href="#/bitki/${b.id}">
+      ${img(b)}
+      <div class="pbody"><h3>${esc(b.ad)}</h3>
       <span class="ar">${esc(b.arapca)}</span>
       <div class="latin">${esc(b.latin)}</div>
-      <div class="tags">${tags.join("")}</div>
+      <div class="tags">${tags.join("")}</div></div>
     </a>`;
   }
 
@@ -120,16 +124,16 @@
           <div class="stat"><b>${B.length}</b><span>bitki & gıda</span></div>
           <div class="stat"><b>${A.length}</b><span>âlim</span></div>
           <div class="stat"><b>${E.length}</b><span>eser</span></div>
-          <div class="stat"><b>${nebeviCount}</b><span>Kur'an/Hadiste</span></div>
+          <div class="stat"><b>${nebeviCount}</b><span>Nebevî</span></div>
         </div>
       </section>
 
       <div class="section-title"><h2>Günün Bitkisi</h2></div>
       <div class="featured">
-        <a class="card" href="#/bitki/${gun.id}">
-          <h3>${esc(gun.ad)} <span class="ar" style="display:inline;margin-left:6px">${esc(gun.arapca)}</span></h3>
+        <a class="card pcard" href="#/bitki/${gun.id}">
+          ${img(gun, true)}<div class="pbody"><h3>${esc(gun.ad)} <span class="ar" style="display:inline;margin-left:6px">${esc(gun.arapca)}</span></h3>
           <div class="latin">${esc(gun.latin)}</div>
-          <p>${esc(gun.ozet)}</p>
+          <p>${esc(gun.ozet)}</p></div>
         </a>
       </div>
 
@@ -220,6 +224,7 @@
         if (mz) r = r.filter(b => b.mizac && (b.mizac.s + "-" + b.mizac.n) === mz);
         if (!inp.value) r.sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
         document.getElementById("results").innerHTML = plantGrid(r);
+        scan();
         document.querySelector(".result-count").firstChild.textContent = r.length + " sonuç ";
       }, 150);
     });
@@ -232,6 +237,7 @@
     const zehirli = (b.gruplar || []).includes("zehirli");
     app.innerHTML = `
       <button class="back" onclick="history.length>1?history.back():location.hash='#/bitkiler'">← Geri</button>
+      ${img(b, true)}
       <section class="detail-head">
         <button class="fav ${isFav(b.id) ? "on" : ""}" id="favBtn" aria-label="Kaydet">★</button>
         <span class="ar">${esc(b.arapca)}</span>
@@ -411,6 +417,8 @@
         <h3>Yöntem</h3>
         <p>Her bitki için klasik eserlerde (başta İbn Sînâ'nın el-Kânûn'u, İbnü'l-Baytâr'ın el-Câmi'i, Râzî'nin el-Hâvî ve Menâfiu'l-Ağdiye'si, Bîrûnî'nin Kitâbü's-Saydana'sı, İbn Kayyim'in et-Tıbbü'n-Nebevî'si ve Dâvûd el-Antâkî'nin Tezkire'si) yer alan bilgiler sadeleştirilerek özetlenmiştir. Bu metinler birebir tercüme değildir. Mizaç dereceleri kaynaklar arasında farklılık gösterebilir.</p>
         <p>Her bitkinin sayfasına ayrıca günümüz bilimsel bilgisinden kısa bir not ve güvenlik uyarıları eklenmiştir.</p>
+        <h3>Görseller</h3>
+        <p>Bitki fotoğrafları Wikipedia'nın açık arayüzü üzerinden Wikimedia Commons'tan gösterilir. Her fotoğrafın sahibi ve lisansı, bitki sayfasındaki görselin altındaki bağlantıdan görülebilir.</p>
         <h3>⚠ Sağlık Uyarısı</h3>
         <p>Bu uygulama <b>tarihî ve kültürel bilgi</b> sunar; tanı ve tedavi amacı taşımaz. Asırlar önce yazılmış tavsiyelerin bir kısmı bugün geçersiz ya da tehlikeli olabilir. Bitkisel ürünler ilaçlarla etkileşir; hamilelik, emzirme, çocukluk, kronik hastalık ve ilaç kullanımı durumlarında mutlaka hekime veya eczacıya danışın. Zehirli bitkiler yalnızca tarihî bilgi amacıyla listelenmiştir.</p>
         <h3>Genişletme</h3>
@@ -447,6 +455,7 @@
     }
     document.querySelectorAll(".tabbar a").forEach(a => a.classList.toggle("active", a.dataset.tab === tab));
     closeDrawer();
+    scan();
     if (!(r === "bitkiler" && params.get("q"))) window.scrollTo(0, 0);
   }
 

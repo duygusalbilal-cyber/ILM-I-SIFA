@@ -10,6 +10,7 @@
 - **24 klasik eser** — el-Kânûn, el-Câmi', el-Hâvî, Kitâbü's-Saydana, et-Tıbbü'n-Nebevî, Tezkire…
 - **Tıbb-ı Nebevî** — Kur'an ve hadiste geçen bitkiler
 - **Mizaç ilmi** — klasik İslam tıbbının bitki değerlendirme sistemi
+- **Bitki fotoğrafları** (Wikimedia Commons, kaynak bağlantılı)
 - Şikâyete, âlime, mizaca ve gruba göre filtreleme; arama; kaydetme (★); çevrimdışı çalışan PWA
 
 ## Yapı
