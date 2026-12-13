@@ -7,6 +7,10 @@
   const E = window.ESERLER || [];
   const S = window.SISTEMLER || [];
   const G = window.GRUPLAR || [];
+  const T = window.TARIFLER || {};
+  const TY = window.TARIF_YOK || {};
+  const ZM = window.ZAMANLAR || {};
+  const TT = window.TARIF_TURLERI || {};
   const app = document.getElementById("app");
 
   const alimById = Object.fromEntries(A.map(x => [x.id, x]));
@@ -103,6 +107,26 @@
     return `<div class="grid">${list.map(plantCard).join("")}</div>`;
   }
 
+  function tarifCard(r, b) {
+    const zm = ZM[r.z] || { ad: r.z, ikon: "" };
+    return `<article class="tarif">
+      <div class="tarif-top">
+        <span class="tarif-tur">${esc(TT[r.t] || r.t)}</span>
+        <span class="tarif-zaman z-${r.z}">${zm.ikon} ${esc(zm.ad)}</span>
+      </div>
+      <h3>${esc(r.b)}${b ? ` <a class="tarif-bitki" href="#/bitki/${b.id}">· ${esc(b.ad)}</a>` : ""}</h3>
+      <dl>
+        <dt>🧺 Malzemeler</dt><dd>${esc(r.m)}</dd>
+        <dt>🥄 Hazırlanışı</dt><dd>${esc(r.y)}</dd>
+        <dt>⏱ Ne sıklıkla</dt><dd>${esc(r.s)}</dd>
+        <dt>✨ Neye iyi gelir</dt><dd>${esc(r.f)}</dd>
+      </dl>
+      ${r.d ? `<p class="tarif-d">⚠ ${esc(r.d)}</p>` : ""}
+      <small class="tarif-k">Kaynak: ${esc(r.k)}</small>
+    </article>`;
+  }
+  const tarifUyari = `<div class="disclaimer"><b>Tarifler hakkında:</b> Ölçüler sağlıklı yetişkinler içindir. Çocuklar, hamileler, emzirenler, kronik hastalığı olanlar ve düzenli ilaç kullananlar önce hekime veya eczacıya danışmalıdır. Şikâyet 1–2 haftada geçmezse ya da ağırlaşırsa hekime başvurun. Bitkileri güvenilir yerden, ilaçsız ve temiz alın.</div>`;
+
   function years(a) {
     const d = a.dogum ? a.dogum : "?";
     return `${d} – ${a.olum}`;
@@ -150,6 +174,7 @@
 
       <a class="card tani-cta" href="#/tani"><span class="ico">📷</span><div><h3>Fotoğrafla Bitki Tanı</h3><p>Bir bitkinin fotoğrafını çekin; hangi bitki olduğunu ve âlimlerin onun hakkında ne dediğini görün.</p></div></a>
       <div class="grid wide" style="margin-top:22px">
+        <a class="card" href="#/tarifler"><h3>🥣 Kullanım Tarifleri</h3><p>Çaylar, şerbetler, karışımlar: neyle karıştırılır, aç mı tok mu alınır, neye iyi gelir.</p></a>
         <a class="card" href="#/nebevi"><h3>☪ Tıbb-ı Nebevî</h3><p>Kur'an âyetlerinde ve hadislerde geçen bitkiler, âlimlerin açıklamalarıyla.</p></a>
         <a class="card" href="#/mizac"><h3>⚖ Mizaç İlmi</h3><p>Sıcak-soğuk, kuru-yaş: klasik İslam tıbbının bitkileri değerlendirme yöntemi.</p></a>
         <a class="card" href="#/eserler"><h3>📜 Eserler</h3><p>el-Kânûn'dan el-Câmi'e: bilginin kaynağı olan kitaplar.</p></a>
@@ -255,6 +280,7 @@
           <dt>Grup</dt><dd>${(b.gruplar || []).map(g => `<a href="#/bitkiler?grup=${g}">${esc(grupById[g] ? grupById[g].ad : g)}</a>`).join(", ")}</dd>
         </dl>
         <a class="mizac-badge" href="#/mizac" style="text-decoration:none"><i style="background:${mizacColor(b.mizac)}"></i>Mizaç: ${esc(mizacText(b.mizac))}</a>
+        ${T[b.id] ? `<a class="mizac-badge tarif-jump" href="#/bitki/${b.id}" onclick="event.preventDefault();document.getElementById('tarif').scrollIntoView({behavior:'smooth'})">🥣 ${T[b.id].length} tarif</a>` : ""}
       </section>
 
       ${zehirli ? `<section class="block warn-box"><h2>⚠ Dikkat</h2><p>${esc(b.dikkat)}</p></section>` : ""}
@@ -263,6 +289,12 @@
         <h2>Özet</h2>
         <p>${esc(b.ozet)}</p>
         <div class="sys-links">${(b.sistemler || []).map(s => sysById[s] ? `<a class="chip" href="#/bitkiler?sistem=${s}">${sysById[s].ikon} ${esc(sysById[s].ad)}</a>` : "").join("")}</div>
+      </section>
+
+      <section class="block tarif-box" id="tarif">
+        <h2>🥣 Nasıl Kullanılır?</h2>
+        ${T[b.id] ? T[b.id].map(r => tarifCard(r)).join("") : `<div class="warn-box block" style="margin:0"><b>Evde kullanım tarifi verilmez.</b><p style="margin:.3em 0 0">${esc(TY[b.id] || "Bu bitki için güvenli bir ev tarifi bulunmamaktadır.")}</p></div>`}
+        ${T[b.id] ? tarifUyari : ""}
       </section>
 
       ${b.nebevi ? `<section class="block nebevi-box"><h2>☪ ${esc(b.nebevi.tur)}</h2><p>${esc(b.nebevi.metin)}</p><small>${esc(b.nebevi.kaynak)}</small></section>` : ""}
@@ -414,6 +446,34 @@
       }).join("")}`;
   }
 
+  function tarifler(params) {
+    const z = params.get("zaman") || "", t = params.get("tur") || "", sis = params.get("sistem") || "";
+    const all = [];
+    B.forEach(b => (T[b.id] || []).forEach(r => all.push({ r, b })));
+    let list = all;
+    if (z) list = list.filter(x => x.r.z === z);
+    if (t) list = list.filter(x => x.r.t === t);
+    if (sis) list = list.filter(x => (x.b.sistemler || []).includes(sis));
+    list.sort((a, c) => a.b.ad.localeCompare(c.b.ad, "tr"));
+    const link = (k, v) => { const p = new URLSearchParams(params); if (p.get(k) === v) p.delete(k); else p.set(k, v); const q = p.toString(); return "#/tarifler" + (q ? "?" + q : ""); };
+    app.innerHTML = `<h1>Kullanım Tarifleri</h1>
+      <p style="color:var(--ink-soft)">Klasik kaynaklardan ve geleneksel kullanımdan derlenen ${all.length} tarif: neyle karıştırılır, aç mı tok mu alınır, neye iyi gelir.</p>
+      <details class="filter-box" ${(z || t || sis || window.innerWidth >= 720) ? "open" : ""}>
+        <summary>⚙ Filtreler ${[z, t, sis].filter(Boolean).length ? `<span class="tag mz">${[z, t, sis].filter(Boolean).length} aktif</span>` : ""}</summary>
+        <div class="filters">
+          <label>Ne zaman?</label>
+          <div class="chips">${Object.entries(ZM).map(([k, v]) => `<a class="chip ${z === k ? "on" : ""}" href="${link("zaman", k)}">${v.ikon} ${esc(v.ad)}</a>`).join("")}</div>
+          <label>Türü</label>
+          <div class="chips">${Object.entries(TT).map(([k, v]) => `<a class="chip ${t === k ? "on" : ""}" href="${link("tur", k)}">${esc(v)}</a>`).join("")}</div>
+          <label>Şikâyet</label>
+          <div class="chips">${S.map(x => `<a class="chip ${sis === x.id ? "on" : ""}" href="${link("sistem", x.id)}">${x.ikon} ${esc(x.ad)}</a>`).join("")}</div>
+        </div>
+      </details>
+      <div class="result-count">${list.length} tarif ${(z || t || sis) ? `· <a href="#/tarifler">filtreleri temizle</a>` : ""}</div>
+      ${tarifUyari}
+      <div class="tarif-grid">${list.map(x => tarifCard(x.r, x.b)).join("") || `<div class="empty"><b>Tarif bulunamadı</b>Filtreleri değiştirin.</div>`}</div>`;
+  }
+
   function kayitli() {
     const list = favs.map(id => bitkiById[id]).filter(Boolean);
     app.innerHTML = `<h1>Kaydettiklerim</h1>
@@ -460,6 +520,7 @@
       case "nebevi": nebevi(); break;
       case "mizac": mizac(); break;
       case "kayitli": kayitli(); tab = "kayitli"; break;
+      case "tarifler": tarifler(params); break;
       case "hakkinda": hakkinda(); break;
       case "tani": if (window.TANI) window.TANI.render(app); tab = "tani"; break;
       default: notFound();

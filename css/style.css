@@ -335,3 +335,24 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none}
 .install-bar .btn{background:var(--gold);color:#1d2420;margin:0}
 .ib-x{background:none;border:none;color:#e9d9b1;font-size:1rem;width:36px;height:36px;cursor:pointer}
 .ios-share{display:inline-block;border:1px solid #e9d9b1;border-radius:4px;padding:0 4px;font-size:.8rem}
+/* Tarifler */
+.tarif{background:#fffaf0;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:12px 14px;margin:12px 0}
+.tarif h3{font-size:1.2rem;margin:6px 0 6px}
+.tarif-bitki{font-family:var(--sans);font-size:.85rem;font-weight:700;text-decoration:none}
+.tarif-top{display:flex;flex-wrap:wrap;gap:6px}
+.tarif-tur,.tarif-zaman{font-size:.72rem;font-weight:700;border-radius:999px;padding:3px 9px}
+.tarif-tur{background:var(--paper-2);color:var(--ink-soft)}
+.tarif-zaman{background:#e7efe9;color:var(--green)}
+.tarif-zaman.z-ac{background:#fdecc8;color:#7a5410}
+.tarif-zaman.z-tok{background:#dff0e4;color:#1f6f3c}
+.tarif-zaman.z-once{background:#e6eefb;color:#2e4a7a}
+.tarif-zaman.z-yatmadan{background:#e9e3f5;color:#4a2e6a}
+.tarif-zaman.z-haricen{background:#f6e1dc;color:var(--red)}
+.tarif dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:.93rem}
+.tarif dt{font-weight:700;color:var(--muted);white-space:nowrap}
+.tarif dd{margin:0}
+.tarif-d{background:var(--red-soft);color:#6e2a22;border-radius:8px;padding:6px 10px;font-size:.88rem;margin:10px 0 4px}
+.tarif-k{color:var(--muted);font-size:.78rem;display:block;margin-top:6px}
+.tarif-jump{background:#fdecc8;color:#7a5410;margin-left:6px}
+@media (min-width:720px){.tarif-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 14px}}
+@media (max-width:719px){.tarif dl{grid-template-columns:1fr;gap:0}.tarif dt{margin-top:6px;font-size:.8rem}}
