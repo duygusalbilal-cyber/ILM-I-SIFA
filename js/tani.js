@@ -97,7 +97,7 @@
           <li>Anahtarı aşağıya yapıştırıp kaydedin.</li>
         </ol>
         <div class="key-row">
-          <input id="pnKey" type="password" placeholder="Pl@ntNet API anahtarı" value="${esc(getKey())}" autocomplete="off">
+          <input id="pnKey" type="password" autocapitalize="off" spellcheck="false" placeholder="Pl@ntNet API anahtarı" value="${esc(getKey())}" autocomplete="off">
           <button class="btn" id="pnSave">Kaydet</button>
         </div>
         <small style="color:var(--muted)">Anahtar yalnızca bu cihazda saklanır. Ücretsiz plan günde sınırlı sayıda tanıma hakkı verir.</small>

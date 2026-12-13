@@ -121,7 +121,7 @@
         <span class="ar">عِلْمُ الشِّفَاء</span>
         <h1>Şifanın İlmi</h1>
         <p>İbn Sînâ'dan İbnü'l-Baytâr'a, Râzî'den Akşemseddin'e — İslam âlimlerinin eserlerinde bitkiler ve neye iyi geldikleri.</p>
-        <div class="search"><input id="homeSearch" type="search" placeholder="Bitki, şikâyet ya da âlim ara… (ör. öksürük)" autocomplete="off"></div>
+        <div class="search"><input id="homeSearch" type="search" enterkeyhint="search" placeholder="Bitki, şikâyet ya da âlim ara… (ör. öksürük)" autocomplete="off"></div>
         <div class="stats" style="margin-top:14px">
           <div class="stat"><b>${B.length}</b><span>bitki & gıda</span></div>
           <div class="stat"><b>${A.length}</b><span>âlim</span></div>
@@ -198,7 +198,9 @@
 
     app.innerHTML = `
       <h1>${esc(title)}</h1>
-      <div class="search"><input id="q" type="search" value="${esc(q)}" placeholder="İsim, Latince, Arapça veya şikâyet…" autocomplete="off"></div>
+      <div class="search"><input id="q" type="search" enterkeyhint="search" value="${esc(q)}" placeholder="İsim, Latince, Arapça veya şikâyet…" autocomplete="off"></div>
+      <details class="filter-box" id="fbox" ${(sistem || alim || grup || mz || window.innerWidth >= 720) ? "open" : ""}>
+      <summary>⚙ Filtreler ${[sistem, alim, grup, mz].filter(Boolean).length ? `<span class="tag mz">${[sistem, alim, grup, mz].filter(Boolean).length} aktif</span>` : ""}</summary>
       <div class="filters">
         <label>Şikâyet</label>
         <div class="chips">${S.map(s => `<a class="chip ${sistem === s.id ? "on" : ""}" href="${link("sistem", s.id)}">${s.ikon} ${esc(s.ad)}</a>`).join("")}</div>
@@ -208,7 +210,7 @@
         <div class="chips">${mizaclar.map(([k, v]) => `<a class="chip ${mz === k ? "on" : ""}" href="${link("mizac", k)}">${v}</a>`).join("")}</div>
         <label>Grup</label>
         <div class="chips">${G.map(g => `<a class="chip ${grup === g.id ? "on" : ""} ${g.id === "zehirli" ? "warn" : ""}" href="${link("grup", g.id)}">${esc(g.ad)}</a>`).join("")}</div>
-      </div>
+      </div></details>
       <div class="result-count">${res.length} sonuç ${(q || sistem || alim || grup || mz) ? `· <a href="#/bitkiler">filtreleri temizle</a>` : ""}</div>
       <div id="results">${plantGrid(res)}</div>`;
 
@@ -231,7 +233,8 @@
         document.querySelector(".result-count").firstChild.textContent = r.length + " sonuç ";
       }, 150);
     });
-    if (q) { inp.focus(); inp.setSelectionRange(q.length, q.length); }
+    if (q && window.innerWidth >= 720) { inp.focus(); inp.setSelectionRange(q.length, q.length); }
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
   }
 
   function plant(id) {
@@ -478,6 +481,28 @@
 
   window.addEventListener("hashchange", route);
   route();
+
+  /* ---------- ana ekrana ekleme (Android & iPhone) ---------- */
+  (function install() {
+    const bar = document.getElementById("installBar");
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    let dismissed = false;
+    try { dismissed = localStorage.getItem("ilmisifa.install") === "no"; } catch (e) { /* */ }
+    if (standalone || dismissed || !bar) return;
+    const close = () => { bar.hidden = true; try { localStorage.setItem("ilmisifa.install", "no"); } catch (e) { /* */ } };
+    const ua = navigator.userAgent;
+    const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const show = html => { bar.innerHTML = html + `<button class="ib-x" aria-label="Kapat">✕</button>`; bar.hidden = false; bar.querySelector(".ib-x").onclick = close; };
+    if (isIOS) {
+      setTimeout(() => show(`<img src="icons/icon-192.png" alt=""><div><b>Uygulama gibi kullanın</b><span>Safari'de alttaki <b>Paylaş</b> <span class="ios-share">⎙</span> düğmesine, sonra <b>Ana Ekrana Ekle</b>'ye dokunun.</span></div>`), 4500);
+    } else {
+      window.addEventListener("beforeinstallprompt", e => {
+        e.preventDefault();
+        show(`<img src="icons/icon-192.png" alt=""><div><b>İlm-i Şifâ'yı yükle</b><span>Ana ekranınıza ekleyin, internetsiz de açılsın.</span></div><button class="btn ib-go">Yükle</button>`);
+        bar.querySelector(".ib-go").onclick = async () => { e.prompt(); try { await e.userChoice; } catch (er) { /* */ } bar.hidden = true; };
+      });
+    }
+  })();
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});
