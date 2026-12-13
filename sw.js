@@ -1,4 +1,4 @@
-const CACHE = "ilmisifa-v2";
+const CACHE = "ilmisifa-v3";
 const FILES = ["./", "index.html", "css/style.css", "js/app.js", "js/gorseller.js", "data/alimler.js", "data/sistemler.js",
   "data/bitkiler1.js", "data/bitkiler2.js", "data/bitkiler3.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
@@ -8,7 +8,7 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => {
+  e.respondWith(fetch(e.request, { cache: "no-cache" }).then(r => {
     const copy = r.clone();
     caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
     return r;
