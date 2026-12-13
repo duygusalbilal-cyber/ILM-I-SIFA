@@ -10,6 +10,7 @@
 - **24 klasik eser** — el-Kânûn, el-Câmi', el-Hâvî, Kitâbü's-Saydana, et-Tıbbü'n-Nebevî, Tezkire…
 - **Tıbb-ı Nebevî** — Kur'an ve hadiste geçen bitkiler
 - **🥣 126 kullanım tarifi** — neyle karıştırılır, aç mı tok mu alınır, ne sıklıkla, neye iyi gelir; tehlikeli bitkiler için ev tarifi verilmez
+- **🔊 Sesli anlatım** — bitkiyi, âlimlerin sözlerini, faydalarını ve tarifleri kalın erkek sesiyle okur (cihazın Türkçe sesi; ton ve hız ayarlanabilir)
 - **Mizaç ilmi** — klasik İslam tıbbının bitki değerlendirme sistemi
 - **📷 Fotoğrafla bitki tanıma** — Pl@ntNet yapay zekâsıyla; tanınan bitki veritabanında varsa âlimlerin görüşleri açılır (ücretsiz Pl@ntNet API anahtarı gerekir)
 - **Bitki fotoğrafları** (Wikimedia Commons, kaynak bağlantılı)

@@ -107,12 +107,13 @@
     return `<div class="grid">${list.map(plantCard).join("")}</div>`;
   }
 
-  function tarifCard(r, b) {
+  function tarifCard(r, b, key) {
     const zm = ZM[r.z] || { ad: r.z, ikon: "" };
     return `<article class="tarif">
       <div class="tarif-top">
         <span class="tarif-tur">${esc(TT[r.t] || r.t)}</span>
         <span class="tarif-zaman z-${r.z}">${zm.ikon} ${esc(zm.ad)}</span>
+        ${key && window.SES && window.SES.destek ? `<button class="ses-btn mini" data-tarif="${key}" aria-label="Tarifi dinle">🔊</button>` : ""}
       </div>
       <h3>${esc(r.b)}${b ? ` <a class="tarif-bitki" href="#/bitki/${b.id}">· ${esc(b.ad)}</a>` : ""}</h3>
       <dl>
@@ -273,6 +274,7 @@
         <button class="fav ${isFav(b.id) ? "on" : ""}" id="favBtn" aria-label="Kaydet">★</button>
         <span class="ar">${esc(b.arapca)}</span>
         <h1>${esc(b.ad)}</h1>
+        ${window.SES && window.SES.destek ? `<button class="ses-btn" id="dinleBtn">🔊 Dinle <small>bitkiyi, faydalarını ve kullanımını</small></button>` : ""}
         <div class="meta"><i>${esc(b.latin)}</i>${b.digerAd ? " · " + esc(b.digerAd) : ""}</div>
         <dl class="kv">
           <dt>Okunuşu</dt><dd>${esc(b.okunus)}</dd>
@@ -293,7 +295,7 @@
 
       <section class="block tarif-box" id="tarif">
         <h2>🥣 Nasıl Kullanılır?</h2>
-        ${T[b.id] ? T[b.id].map(r => tarifCard(r)).join("") : `<div class="warn-box block" style="margin:0"><b>Evde kullanım tarifi verilmez.</b><p style="margin:.3em 0 0">${esc(TY[b.id] || "Bu bitki için güvenli bir ev tarifi bulunmamaktadır.")}</p></div>`}
+        ${T[b.id] ? T[b.id].map((r, i) => tarifCard(r, null, b.id + ":" + i)).join("") : `<div class="warn-box block" style="margin:0"><b>Evde kullanım tarifi verilmez.</b><p style="margin:.3em 0 0">${esc(TY[b.id] || "Bu bitki için güvenli bir ev tarifi bulunmamaktadır.")}</p></div>`}
         ${T[b.id] ? tarifUyari : ""}
       </section>
 
@@ -315,6 +317,11 @@
       ${!zehirli && b.dikkat ? `<section class="block warn-box"><h2>⚠ Dikkat</h2><p>${esc(b.dikkat)}</p></section>` : ""}
       ${disclaimer}
       ${related(b)}`;
+    const db = document.getElementById("dinleBtn");
+    if (db) db.addEventListener("click", () => {
+      if (db.classList.contains("on")) { window.SES.stop(); return; }
+      window.SES.oku(b.ad, window.SES.bitkiMetni(b), db);
+    });
     document.getElementById("favBtn").addEventListener("click", e => {
       toggleFav(b.id);
       e.currentTarget.classList.toggle("on", isFav(b.id));
@@ -471,7 +478,7 @@
       </details>
       <div class="result-count">${list.length} tarif ${(z || t || sis) ? `· <a href="#/tarifler">filtreleri temizle</a>` : ""}</div>
       ${tarifUyari}
-      <div class="tarif-grid">${list.map(x => tarifCard(x.r, x.b)).join("") || `<div class="empty"><b>Tarif bulunamadı</b>Filtreleri değiştirin.</div>`}</div>`;
+      <div class="tarif-grid">${list.map(x => tarifCard(x.r, x.b, x.b.id + ":" + T[x.b.id].indexOf(x.r))).join("") || `<div class="empty"><b>Tarif bulunamadı</b>Filtreleri değiştirin.</div>`}</div>`;
   }
 
   function kayitli() {
@@ -521,6 +528,7 @@
       case "mizac": mizac(); break;
       case "kayitli": kayitli(); tab = "kayitli"; break;
       case "tarifler": tarifler(params); break;
+      case "ses": if (window.SES) window.SES.ayarSayfasi(app); break;
       case "hakkinda": hakkinda(); break;
       case "tani": if (window.TANI) window.TANI.render(app); tab = "tani"; break;
       default: notFound();
@@ -539,6 +547,14 @@
   function closeDrawer() { drawer.classList.remove("open"); scrim.classList.remove("show"); menuBtn.setAttribute("aria-expanded", "false"); drawer.setAttribute("aria-hidden", "true"); }
   menuBtn.addEventListener("click", () => drawer.classList.contains("open") ? closeDrawer() : openDrawer());
   scrim.addEventListener("click", closeDrawer);
+
+  app.addEventListener("click", e => {
+    const t = e.target.closest("[data-tarif]");
+    if (!t || !window.SES) return;
+    const [bid, i] = t.dataset.tarif.split(":");
+    const b = bitkiById[bid], r = (T[bid] || [])[+i];
+    if (b && r) window.SES.oku(b.ad + " — " + r.b, window.SES.tarifMetni(r, b), t);
+  });
 
   window.addEventListener("hashchange", route);
   route();
