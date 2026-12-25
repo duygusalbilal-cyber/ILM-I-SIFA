@@ -176,6 +176,9 @@
       <a class="card tani-cta" href="#/tani"><span class="ico">📷</span><div><h3>Fotoğrafla Bitki Tanı</h3><p>Bir bitkinin fotoğrafını çekin; hangi bitki olduğunu ve âlimlerin onun hakkında ne dediğini görün.</p></div></a>
       <div class="grid wide" style="margin-top:22px">
         <a class="card" href="#/tarifler"><h3>🥣 Kullanım Tarifleri</h3><p>Çaylar, şerbetler, karışımlar: neyle karıştırılır, aç mı tok mu alınır, neye iyi gelir.</p></a>
+        <a class="card" href="#/ilac"><h3>💊 İlaç ve Bitki</h3><p>Kullandığın ilaçla etkileştiği bildirilen bitkileri gör.</p></a>
+        <a class="card" href="#/karsilastir"><h3>⚖ Karşılaştır</h3><p>İki bitkinin mizacı, kullanımı ve uyarıları yan yana.</p></a>
+        <a class="card" href="#/yarisma"><h3>🏆 Bilgi Yarışması</h3><p>Bitkiler, âlimler ve eserlerden on soru.</p></a>
         <a class="card" href="#/nebevi"><h3>☪ Tıbb-ı Nebevî</h3><p>Kur'an âyetlerinde ve hadislerde geçen bitkiler, âlimlerin açıklamalarıyla.</p></a>
         <a class="card" href="#/mizac"><h3>⚖ Mizaç İlmi</h3><p>Sıcak-soğuk, kuru-yaş: klasik İslam tıbbının bitkileri değerlendirme yöntemi.</p></a>
         <a class="card" href="#/eserler"><h3>📜 Eserler</h3><p>el-Kânûn'dan el-Câmi'e: bilginin kaynağı olan kitaplar.</p></a>
@@ -315,6 +318,8 @@
 
       ${b.modern ? `<section class="block modern-box"><h2>🔬 Günümüz Bilgisi</h2><p>${esc(b.modern)}</p></section>` : ""}
       ${!zehirli && b.dikkat ? `<section class="block warn-box"><h2>⚠ Dikkat</h2><p>${esc(b.dikkat)}</p></section>` : ""}
+      ${window.EK ? window.EK.blok(b.id) : ""}
+      <p><a class="btn" href="#/karsilastir?a=${b.id}">⚖ Başka bitkiyle karşılaştır</a></p>
       ${disclaimer}
       ${related(b)}`;
     const db = document.getElementById("dinleBtn");
@@ -508,6 +513,7 @@
   }
 
   /* ---------- yönlendirme ---------- */
+  const EKY = { sysById, alimById, mizacText, disclaimer };
   function route() {
     const h = location.hash.replace(/^#/, "") || "/";
     const [path, qs] = h.split("?");
@@ -529,6 +535,9 @@
       case "kayitli": kayitli(); tab = "kayitli"; break;
       case "tarifler": tarifler(params); break;
       case "ses": if (window.SES) window.SES.ayarSayfasi(app); break;
+      case "ilac": window.EK.ilac(app); break;
+      case "karsilastir": window.EK.karsilastir(app, params, EKY); break;
+      case "yarisma": window.EK.yarisma(app, EKY); break;
       case "hakkinda": hakkinda(); break;
       case "tani": if (window.TANI) window.TANI.render(app); tab = "tani"; break;
       default: notFound();

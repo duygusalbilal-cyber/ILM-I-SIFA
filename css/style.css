@@ -379,3 +379,9 @@ input[type=range]{width:100%;accent-color:var(--green)}
 .rng-lbl{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-bottom:12px}
 .ok-note{color:var(--green-2);font-weight:600}.tip-note{color:var(--muted)}
 @media (orientation:landscape) and (max-height:500px){.ses-bar{bottom:calc(52px + var(--safe-b))}}
+
+/* Karşılaştırma, etkileşim, yarışma */
+button.chip{font:inherit;cursor:pointer}.ek-k{display:block;margin-top:8px;color:var(--muted);line-height:1.5}
+.ks-s,.ks-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ks-s select{min-width:0;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line,#d9cfb8);background:#fff;color:inherit}
+.ks{width:100%;border-collapse:collapse;table-layout:fixed}.ks th{text-align:left;padding:14px 0 4px;color:var(--gold);font-size:.86rem;font-weight:700}.ks td{vertical-align:top;padding:0 10px 12px 0;border-bottom:1px solid rgba(0,0,0,.1);overflow-wrap:anywhere;font-size:.95rem}.ks td .tag{display:inline-block;margin:2px 0}
+.yr{display:grid;gap:8px;margin:12px 0}.yr button{text-align:left;font:inherit;padding:13px 15px;border-radius:13px;border:1px solid var(--line,#d9cfb8);background:#fff;color:inherit}.yr .ok{background:#dff2e2;border-color:#3f8f5a}.yr .no{background:#f8e0dc;border-color:#b5493a}.yr-h{display:flex;justify-content:space-between;color:var(--muted);margin:6px 0 10px}
